@@ -47,7 +47,9 @@ loop:
 while read -r line; do printf '%s' "$line" | base64 -d; echo; done < events.b64
 ```
 
-That's correct, and it starts a process per line. TODO_LOOP
+That's correct, and it starts a process per line. It took 9.7 seconds for the
+first 10,000 lines, so the whole file would take about **two hours and forty
+minutes**.
 
 ## One-liners that work
 
@@ -78,7 +80,7 @@ recipe of typed steps in the browser and see each step's result as you go.
 Then you run the same recipe over the real file from the command line.
 
 Here is the "errors" recipe with a few sample lines:
-**[open it in the app](TODO_LINK)**. Each step shows its result under it, so
+**[open it in the app](https://craftwork4498.github.io/byte-baker/app/#z=jZLNbqMwFEZfJWLVSl0ACZESqYvmjzEaGyVhAFtIFRA32BgnA0kItH33MeoshlEjZeGFv-srH51737VSm2pv5aF4TeKKjkeR5NVBvh7jsqKRrDNa0sHDnp4eIk3QCxWR9jj4GNDf51hUKqNleShV9hjJr0dFtVdX7UkT2vRUnumTxrTpu3ai15P6iDaOnjZgDL3UQu1LDRfqzGuW2L5Jgpq5zDkmBbkAVrNdiETKwBhIvyUhuKIWtF2ehEgCfmBpsdLJdlbFgXHc2X7e1dLCv3Y1wuEIt0vL9TbctVc5NKGOGmcSyW8JtncSLHCPIBk6ucr3eOgIHG4EmYMKSEekW9XDUYZsPMIc6thcN9gTOeaAva2fn29QsB7FEIfO-RuKxvVg_S_FzhYnEkyM3Xym4-BaxoElwY_NBdgb1nMS4CHhJMNtxl3PYWhBBJzfdNLc5aRBXqr3nNgTGQejfWJW7OfcaUi4VP1AeQA6MlecLJYm4rkJ-a8WSP2GC3TfTrSul_dcpPbKSgL_rFzkJEBqN6z-VArcwmJdo8LhsHWY2pERLvDtqRj_7YZIpXNRBNVfgi4zUtNvVM8QdnlhtKTpCGcZDQyRyPWe2D5PbHEmwbrnBC6EQOaygSY2UJsVxHuxvpxon59_AA)**. Each step shows its result under it, so
 you can see the base64 turn into bytes, then into a JSON map, before the
 `where` step drops the non-errors.
 
@@ -108,17 +110,78 @@ bytebaker run -l -e 'from_base64 | json_parse | where (get("level") | equals("er
 
 ## How long each takes
 
-TODO_RESULTS
+I timed each command with [hyperfine](https://github.com/sharkdp/hyperfine)
+(mean of 3 runs) on a laptop with a 6-core, 12-thread AMD Ryzen 5 7640U, with
+the 1.3 GB file already in the page cache. Every command's output was checked
+against the others first. `bytebaker -t 1` is the same command limited to one
+thread.
+
+**Decode every line:**
+
+| command | time | peak memory |
+|---|---:|---:|
+| `bytebaker run -l -e from_base64` | **1.4 s** | 150 MB |
+| `perl -MMIME::Base64` | 2.7 s | 6 MB |
+| `bytebaker -t 1` | 5.8 s | 12 MB |
+| `jq -Rr '@base64d'` | 8.0 s | 3 MB |
+| `base64 -d \| jq -c .` | 19.0 s | 3 MB |
+| `python3` | 19.1 s | 9 MB |
+| `while read` loop | about 2 h 40 min | |
+
+**Messages of the error events:**
+
+| command | time | peak memory |
+|---|---:|---:|
+| `bytebaker` | **2.2 s** | 36 MB |
+| `base64 -d \| jq -r 'select(...)'` | 11.8 s | 3 MB |
+| `bytebaker -t 1` | 14.1 s | 12 MB |
+| `python3` | 18.7 s | 11 MB |
+| `jq -Rr '@base64d \| fromjson \| select(...)'` | 19.8 s | 3 MB |
+| `perl` with JSON::PP | about 6½ min | |
+
+**Top ten users by errors:**
+
+| command | time | peak memory |
+|---|---:|---:|
+| `bytebaker ... \| collect \| frequencies` | **2.3 s** | 74 MB |
+| `base64 -d \| jq \| sort \| uniq -c \| sort -rn` | 12.1 s | 8 MB |
+| `jq -Rr ... \| sort \| uniq -c \| sort -rn` | 20.3 s | 9 MB |
+
+(I stopped Perl's JSON::PP, a pure-Perl parser, after timing it on one million
+lines: 40 seconds, so about six and a half minutes for all of them. JSON::XS
+would be far quicker, but it isn't installed by default.)
 
 ## Why it's faster
 
-TODO_WHY
+Mostly because it uses every core. `bytebaker run -l` reads the file in
+chunks, runs the recipe on many lines at once across all cores, and writes the
+results back in their original order, so the output is the same as running
+on one thread. Decoding, JSON parsing and filtering are all done by the same
+process, without a pipe between each stage.
+
+On one thread it isn't magic. It beats jq and Python, but `base64 -d | jq`
+does the error filter in 11.8 s against bytebaker's 14.1 s, and Perl's C
+base64 decoder is faster at plain decoding. bytebaker parses every event into
+a typed map before `where` looks at it, which costs more than jq's streaming
+parser.
+
+It also uses more memory than the one-liners: up to 150 MB with all cores
+busy, against a few MB. On a small file none of this matters. Starting
+`bytebaker` takes a couple of milliseconds, about twice as long as `grep`, so
+for a few hundred lines the classic tools are just as quick.
+
+Where it helps most is the job above: a few steps (decode, parse, filter,
+count) over a file big enough to wait for, which you'd otherwise build up
+from several tools and a lot of quoting. You can work the recipe out on a few
+sample lines in the browser, then run it unchanged on the whole file.
 
 ## Try it yourself
 
 The data is synthetic, generated with a seeded script so the numbers can be
-reproduced. The [generator and benchmark script are in this
-gist](TODO_GIST); you need [hyperfine](https://github.com/sharkdp/hyperfine),
+reproduced. The generator and benchmark scripts are
+[here](/files/base64-bench/README.txt) ([gen.py](/files/base64-bench/gen.py),
+[tasks.sh](/files/base64-bench/tasks.sh), [bench.sh](/files/base64-bench/bench.sh),
+[bench2.sh](/files/base64-bench/bench2.sh)); you need [hyperfine](https://github.com/sharkdp/hyperfine),
 jq, Python, Perl and `bytebaker`.
 
 Byte Baker is free software (MIT or Apache-2.0). The [web app](https://craftwork4498.github.io/byte-baker/app/)
