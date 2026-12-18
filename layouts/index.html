@@ -1,0 +1,45 @@
+{{ define "main" }}
+    <p>Hello! I am CraftWork. I'm a computer nerd who sometimes publishes opensource software.</p>
+
+    {{ with first 5 (where site.RegularPages "Section" "blog") }}
+    <h2>Recent posts</h2>
+    <ul>
+        {{ range . }}
+        <li><a href="{{ .RelPermalink }}">{{ .Title }}</a> <small>{{ .Date.Format "2 January 2006" }}</small></li>
+        {{ end }}
+    </ul>
+    {{ end }}
+
+    <h2>Projects</h2>
+    <details>
+        <summary>rfc - <a href="https://gist.github.com/craftwork4498/59aa317f288b0aabbf1e928dc8b339a0">
+                gist</a></summary>
+        <p>
+            I created a simple bash script to allow the syncing, searching, and citing or RFCs on linux systems
+        </p>
+    </details>
+    <details>
+        <summary>Byte Baker - <a href="https://craftwork4498.github.io/byte-baker/">website</a> /
+            <a href="https://github.com/craftwork4498/byte-baker">source</a></summary>
+        <p>
+            A CyberChef-style data workbench written in Rust. Build a recipe of typed steps (decoding,
+            hashing, crypto, JSON, CSV, DNS and HTTP) by drag-and-drop in the browser, then run the same
+            recipe over millions of lines with the <code>bytebaker</code> command, on every core.
+        </p>
+    </details>
+    <details>
+        <summary>cloudflare-update - <a href="https://github.com/craftwork4498/cloudflare-update">
+                source</a></summary>
+        <p>
+            A shell script and NixOs module for updating Cloudflare DNS records
+        </p>
+    </details>
+    <details>
+        <summary>Advent of Code - <a href="https://github.com/craftwork4498/Advent-of-Code">
+                source</a></summary>
+        <p>
+            Advent of Code solutions written in rust
+        </p>
+    </details>
+
+{{ end }}

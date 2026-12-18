@@ -1,0 +1,9 @@
+{{ define "main" }}
+    <h2>{{ .Title }}</h2>
+    {{ .Content }}
+    <ul>
+        {{ range .Pages.ByDate.Reverse }}
+        <li><a href="{{ .RelPermalink }}">{{ .Title }}</a> <small>{{ .Date.Format "2 January 2006" }}</small><br>{{ .Summary | plainify | truncate 200 }}</li>
+        {{ end }}
+    </ul>
+{{ end }}
