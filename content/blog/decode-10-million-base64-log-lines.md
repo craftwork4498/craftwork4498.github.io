@@ -111,7 +111,7 @@ bytebaker run -l -e 'from_base64 | json_parse | where (get("level") | equals("er
 ## How long each takes
 
 I timed each command with [hyperfine](https://github.com/sharkdp/hyperfine)
-(mean of 3 runs) on a laptop with a 6-core, 12-thread AMD Ryzen 5 7640U, with
+(mean of 3 runs, bytebaker built from commit 5e988be) on a laptop with a 6-core, 12-thread AMD Ryzen 5 7640U, with
 the 1.3 GB file already in the page cache. Every command's output was checked
 against the others first. `bytebaker -t 1` is the same command limited to one
 thread.
@@ -120,32 +120,33 @@ thread.
 
 | command | time | peak memory |
 |---|---:|---:|
-| `bytebaker run -l -e from_base64` | **1.4 s** | 150 MB |
-| `perl -MMIME::Base64` | 2.7 s | 6 MB |
-| `bytebaker -t 1` | 5.8 s | 12 MB |
-| `jq -Rr '@base64d'` | 8.0 s | 3 MB |
+| `bytebaker run -l -e from_base64` | **1.3 s** | 135 MB |
+| `bytebaker -t 1` | 2.7 s | 12 MB |
+| `perl -MMIME::Base64` | 2.9 s | 6 MB |
+| `jq -Rr '@base64d'` | 8.3 s | 3 MB |
 | `base64 -d \| jq -c .` | 19.0 s | 3 MB |
-| `python3` | 19.1 s | 9 MB |
+| `python3` | 19.6 s | 9 MB |
 | `while read` loop | about 2 h 40 min | |
 
 **Messages of the error events:**
 
 | command | time | peak memory |
 |---|---:|---:|
-| `bytebaker` | **2.2 s** | 36 MB |
-| `base64 -d \| jq -r 'select(...)'` | 11.8 s | 3 MB |
-| `bytebaker -t 1` | 14.1 s | 12 MB |
-| `python3` | 18.7 s | 11 MB |
-| `jq -Rr '@base64d \| fromjson \| select(...)'` | 19.8 s | 3 MB |
+| `bytebaker` | **1.4 s** | 38 MB |
+| `bytebaker -t 1` | 8.0 s | 12 MB |
+| `base64 -d \| jq -r 'select(...)'` | 12.7 s | 3 MB |
+| `python3` | 20.1 s | 11 MB |
+| `jq -Rr '@base64d \| fromjson \| select(...)'` | 21.0 s | 3 MB |
 | `perl` with JSON::PP | about 6½ min | |
 
 **Top ten users by errors:**
 
 | command | time | peak memory |
 |---|---:|---:|
-| `bytebaker ... \| collect \| frequencies` | **2.3 s** | 74 MB |
+| `bytebaker ... \| collect \| frequencies` | **1.5 s** | 74 MB |
+| `bytebaker -t 1` | 7.8 s | 12 MB |
 | `base64 -d \| jq \| sort \| uniq -c \| sort -rn` | 12.1 s | 8 MB |
-| `jq -Rr ... \| sort \| uniq -c \| sort -rn` | 20.3 s | 9 MB |
+| `jq -Rr ... \| sort \| uniq -c \| sort -rn` | 20.9 s | 9 MB |
 
 (I stopped Perl's JSON::PP, a pure-Perl parser, after timing it on one million
 lines: 40 seconds, so about six and a half minutes for all of them. JSON::XS
@@ -156,17 +157,30 @@ would be far quicker, but it isn't installed by default.)
 Mostly because it uses every core. `bytebaker run -l` reads the file in
 chunks, runs the recipe on many lines at once across all cores, and writes the
 results back in their original order, so the output is the same as running
-on one thread. Decoding, JSON parsing and filtering are all done by the same
-process, without a pipe between each stage.
+on one thread. Decoding, JSON parsing and filtering all happen in one process,
+without a pipe between each stage.
 
-On one thread it isn't magic. It beats jq and Python, but `base64 -d | jq`
-does the error filter in 11.8 s against bytebaker's 14.1 s, and Perl's C
-base64 decoder is faster at plain decoding. bytebaker parses every event into
-a typed map before `where` looks at it, which costs more than jq's streaming
-parser.
+It's also quicker on one thread, though that wasn't true when I started this
+post. My first run had single-threaded bytebaker slower than Perl at decoding
+(5.8 s) and slower than `base64 -d | jq` at filtering (14.1 s). Timing each
+step on its own showed where it went:
 
-It also uses more memory than the one-liners: up to 150 MB with all cores
-busy, against a few MB. On a small file none of this matters. Starting
+- the base64 decoder copied each line into a cleaned-up string before
+  decoding it. A single pass over a lookup table made it more than three times
+  faster;
+- `json_parse` built serde_json's own values and then converted them.
+  It now builds Byte Baker's values directly;
+- `where (get("level") | ...)` ran its condition on a copy of the whole
+  record, every key and string included, just to read one field. A condition
+  that starts with `get` now reads the field where it is;
+- every line was read into a growing buffer and copied again on the way out.
+
+Those changes took decoding from 5.8 s to 2.7 s, and filtering from 14.1 s
+to 8.0 s, on one thread. (`base64 -d | jq` also gets two cores, one for each
+process.)
+
+It still uses more memory than the one-liners: up to 135 MB with all cores
+busy, against a few MB. And on a small file none of this matters. Starting
 `bytebaker` takes a couple of milliseconds, about twice as long as `grep`, so
 for a few hundred lines the classic tools are just as quick.
 
