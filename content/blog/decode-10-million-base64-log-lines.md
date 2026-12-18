@@ -1,7 +1,7 @@
 ---
 title: "Decode 10 million base64 log lines"
 date: 2026-12-18
-draft: true
+draft: false
 description: "Each line of the log is a base64-encoded JSON event. Here's how to decode, filter and count them with base64, jq, Python, Perl and Byte Baker, and how long each takes on 10 million lines."
 ---
 
