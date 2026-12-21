@@ -11,6 +11,7 @@
     <meta property="og:url" content="{{ .Permalink }}">
     <meta property="og:description" content="{{ $desc }}">
     <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+    {{ if .IsHome }}<meta name="google-site-verification" content="D5CmeOZduPB21HCj9bkju-HvV6GNEga3S6dIYzZH4U0">{{ end }}
     <link rel="canonical" href="{{ .Permalink }}">
     {{ with site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">{{ end }}
     <link rel="stylesheet" href="/style.css">
