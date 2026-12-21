@@ -1,4 +1,5 @@
 {{ define "main" }}
+    <h1>{{ site.Title }}</h1>
     <p>Hello! I am CraftWork. I'm a computer nerd who sometimes publishes opensource software.</p>
 
     {{ with first 5 (where site.RegularPages "Section" "blog") }}
@@ -15,7 +16,7 @@
         <summary>rfc - <a href="https://gist.github.com/craftwork4498/59aa317f288b0aabbf1e928dc8b339a0">
                 gist</a></summary>
         <p>
-            I created a simple bash script to allow the syncing, searching, and citing or RFCs on linux systems
+            I created a simple bash script to allow the syncing, searching, and citing of RFCs on linux systems
         </p>
     </details>
     <details>

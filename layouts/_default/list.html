@@ -1,9 +1,10 @@
 {{ define "main" }}
-    <h2>{{ .Title }}</h2>
+    <h1>{{ .Title }}</h1>
     {{ .Content }}
-    <ul>
+    <ul class="post-list">
         {{ range .Pages.ByDate.Reverse }}
-        <li><a href="{{ .RelPermalink }}">{{ .Title }}</a> <small>{{ .Date.Format "2 January 2006" }}</small><br>{{ .Summary | plainify | truncate 200 }}</li>
+        <li><a href="{{ .RelPermalink }}">{{ .Title }}</a> <small>{{ .Date.Format "2 January 2006" }}</small>
+            <p>{{ or .Description (.Summary | plainify | truncate 200) }}</p></li>
         {{ end }}
     </ul>
 {{ end }}
