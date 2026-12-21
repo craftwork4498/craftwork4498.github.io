@@ -3,6 +3,7 @@ languageCode = "en"
 title = "craftwork4498"
 # Posts and the home page are written by hand: no theme.
 disableKinds = ["taxonomy", "term"]
+enableRobotsTXT = true
 
 [params]
 description = "Craftwork4498 is a software developer and linux nerd"
