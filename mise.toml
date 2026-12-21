@@ -1,0 +1,7 @@
+[tools]
+# Keep in step with HUGO_VERSION in .github/workflows/pages.yml.
+hugo = "0.172.3"
+
+[tasks.preview]
+description = "Serve the site locally with live reload, drafts included"
+run = "hugo server --buildDrafts --openBrowser"
