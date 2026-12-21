@@ -1,0 +1,36 @@
+# Projects on the home page, shown in this order.
+# Descriptions can use Markdown. Each project can have any number of links.
+
+- name: Byte Baker
+  links:
+    - name: Homepage
+      url: https://craftwork4498.github.io/byte-baker/
+    - name: Try It
+      url: https://craftwork4498.github.io/byte-baker/app
+    - name: Repository
+      url: https://github.com/craftwork4498/byte-baker
+  description: >-
+    A CyberChef-style data workbench written in Rust. Build a recipe of typed
+    steps (decoding, hashing, crypto, JSON, CSV, DNS and HTTP) by drag-and-drop
+    in the browser, then run the same recipe over millions of lines with the
+    `bytebaker` command, on every core.
+
+- name: rfc
+  links:
+    - name: Gist
+      url: https://gist.github.com/craftwork4498/59aa317f288b0aabbf1e928dc8b339a0
+  description: >-
+    I created a simple bash script to allow the syncing, searching, and citing
+    of RFCs on linux systems
+
+- name: cloudflare-update
+  links:
+    - name: Repository
+      url: https://github.com/craftwork4498/cloudflare-update
+  description: A shell script and NixOs module for updating Cloudflare DNS records
+
+- name: Advent of Code
+  links:
+    - name: Repository
+      url: https://github.com/craftwork4498/Advent-of-Code
+  description: Advent of Code solutions written in rust
