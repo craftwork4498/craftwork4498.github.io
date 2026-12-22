@@ -112,10 +112,10 @@ bytebaker run -l -e 'from_base64 | json_parse | where (get("level") | equals("er
 ## How long each takes
 
 I timed each command with [hyperfine](https://github.com/sharkdp/hyperfine)
-(mean of 3 runs, bytebaker 0.3.3) on a laptop with a 6-core, 12-thread AMD
+(mean of 3 runs, bytebaker 0.3.4) on a laptop with a 6-core, 12-thread AMD
 Ryzen 5 7640U, with the 1.3 GB file already in the page cache. Every command's
 output was checked against the others. `bytebaker -t 1` is the same command
-limited to one thread. (Updated on 22 December with bytebaker 0.3.3, which is
+limited to one thread. (Updated on 22 December with bytebaker 0.3.4, which is
 faster on one thread; the first version of this post used an earlier build.)
 
 **Decode every line:**
@@ -179,7 +179,7 @@ step on its own showed where it went:
 - every line was read into a growing buffer and copied again on the way out.
 
 Those changes took decoding from 5.8 s to 2.7 s, and filtering from 14.1 s
-to 8.0 s, on one thread. Version 0.3.3 cut the cost of every op call and of
+to 8.0 s, on one thread. Version 0.3.4 cut the cost of every op call and of
 every record, which took them to 1.8 s and 5.2 s. (`base64 -d | jq` also gets
 two cores, one for each process.)
 
