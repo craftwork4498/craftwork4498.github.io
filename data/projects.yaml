@@ -15,6 +15,15 @@
     in the browser, then run the same recipe over millions of lines with the
     `bytebaker` command, on every core.
 
+- name: Cavy
+  links:
+    - name: Try It
+      url: https://craftwork4498.github.io/cavy
+    - name: Repository
+      url: https://github.com/craftwork4498/cavy
+  description: >-
+    Make a CV in your browser, with a live preview. Typst running as WebAssembly: no server, no account.
+
 - name: rfc
   links:
     - name: Gist
