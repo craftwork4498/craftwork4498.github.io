@@ -92,6 +92,16 @@ blockquote { padding-left: 1rem; border-left: 3px solid var(--accent); color: va
 img { max-width: 100%; height: auto; }
 hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
 
+/* Home page introduction */
+.intro { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1rem; }
+.intro h1 { margin-bottom: .4rem; }
+.intro p { margin: 0; }
+.avatar { flex: none; border-radius: 22%; box-shadow: 0 8px 24px var(--shadow); }
+@media (max-width: 540px) {
+    .intro { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .avatar { width: 88px; height: 88px; }
+}
+
 /* Post list */
 .post-list { max-width: none; padding: 0; list-style: none; }
 .post-list li {

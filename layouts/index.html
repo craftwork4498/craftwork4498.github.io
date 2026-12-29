@@ -1,6 +1,11 @@
 {{ define "main" }}
-    <h1>{{ site.Title }}</h1>
-    <p>Hello! I am CraftWork. I'm a computer nerd who sometimes publishes opensource software.</p>
+    <div class="intro">
+        <img class="avatar" src="/avatar.png" width="112" height="112" alt="">
+        <div>
+            <h1>{{ site.Title }}</h1>
+            <p>Hello! I am CraftWork. I'm a computer nerd who sometimes publishes opensource software.</p>
+        </div>
+    </div>
 
     {{ with first 5 (where site.RegularPages "Section" "blog") }}
     <h2>Recent posts</h2>
