@@ -12,6 +12,8 @@
     <meta property="og:description" content="{{ $desc }}">
     <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
     {{ if .IsHome }}<meta name="google-site-verification" content="D5CmeOZduPB21HCj9bkju-HvV6GNEga3S6dIYzZH4U0">{{ end }}
+    <meta name="theme-color" content="#1d2027" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <link rel="canonical" href="{{ .Permalink }}">
     {{ with site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">{{ end }}
     <link rel="stylesheet" href="/style.css">
@@ -21,6 +23,7 @@
 <body>
 
     <header class="site-header">
+        <div class="wrap">
         <a class="site-title" href="/">craftwork4498</a>
         <nav>
             <a href="/">Home</a>
@@ -29,17 +32,20 @@
             <a href="https://gist.github.com/craftwork4498">Gists</a>
             {{ with site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">RSS</a>{{ end }}
         </nav>
+        </div>
     </header>
 
-    <main>
+    <main class="wrap">
 {{ block "main" . }}{{ end }}
     </main>
 
     <footer class="site-footer">
+        <div class="wrap">
         <p>
             Content on this website &copy; 2023–{{ now.Year }} Craftwork4498, licensed under
             <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>.
         </p>
+        </div>
     </footer>
 
 </body>
