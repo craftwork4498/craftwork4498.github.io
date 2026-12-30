@@ -2,7 +2,7 @@
 title: "Six ways I've built my CV"
 date: 2026-12-30
 lastmod: 2026-12-30
-draft: true
+draft: false
 description: "From Markdown and pandoc to LaTeX, YAML, Nix and Typst: how the way I build my CV kept changing, and how it turned into Cavy, a CV editor that runs in the browser."
 ---
 
